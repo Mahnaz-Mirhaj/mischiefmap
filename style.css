@@ -1,0 +1,189 @@
+:root {
+  --ink: #3b2412;
+  --ink-soft: #7a5a3a;
+  --paper: #e9d6a8;
+  --paper-dark: #c9ac72;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: radial-gradient(ellipse at center, #2b1d14 0%, #0d0805 100%);
+  color: var(--ink);
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 18px;
+}
+
+h1, h2 {
+  margin: 0 0 8px;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.parchment {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(120, 80, 30, .18), transparent 35%),
+    radial-gradient(circle at 85% 80%, rgba(120, 80, 30, .22), transparent 40%),
+    radial-gradient(ellipse at center, var(--paper) 55%, var(--paper-dark) 100%);
+  border-radius: 8px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, .8), inset 0 0 70px rgba(90, 55, 20, .45);
+  text-align: center;
+}
+
+#intro { width: min(560px, 100%); padding: 40px 24px; }
+
+#mapScreen {
+  width: min(1100px, 100%, max(600px, (100vh - 190px) * 1.43));
+  padding: 16px;
+  animation: reveal 2.6s ease-out;
+}
+
+#mapScreen p { margin: 0 0 4px; }
+
+#map, #roomSvg { display: block; width: 100%; height: auto; }
+
+@keyframes reveal {
+  from { opacity: 0; filter: blur(8px) sepia(1); clip-path: circle(0% at 50% 50%); }
+  to   { opacity: 1; filter: none;               clip-path: circle(100% at 50% 50%); }
+}
+
+.ink-button {
+  font: inherit;
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink-soft);
+  border-radius: 30px;
+  padding: 12px 26px;
+  cursor: pointer;
+}
+.ink-button:hover { background: #5a3a1e; }
+.ink-button.small { padding: 6px 18px; font-size: 16px; }
+
+#spellForm { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+
+#spellInput {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  font: inherit;
+  color: var(--ink);
+  background: rgba(255, 250, 230, .5);
+  border: none;
+  border-bottom: 2px solid var(--ink);
+  padding: 6px 8px;
+}
+
+.status { min-height: 1.4em; font-style: italic; }
+
+/* Doors on the map */
+.door { cursor: pointer; }
+.door .wood { fill: #8a5a2b; stroke: var(--ink); stroke-width: 3; transition: fill .2s; }
+.door:hover .wood, .door:focus-visible .wood { fill: #c98a3c; }
+.door:focus { outline: none; }
+.door:focus-visible .wood { stroke-width: 6; }
+
+.map-text { fill: var(--ink); font-family: "IM Fell English SC", Georgia, serif; }
+.ink-line { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+
+/* Footsteps */
+.print { animation: fade 3.2s linear forwards; }
+@keyframes fade { 0% { opacity: .9; } 60% { opacity: .6; } 100% { opacity: 0; } }
+
+/* Password puzzle */
+.key { cursor: pointer; }
+.key:focus { outline: none; }
+.tag { fill: #f3e4bb; stroke: #3b2412; stroke-width: 3; }
+.key:hover .tag, .key:focus-visible .tag { stroke: #ffd45e; stroke-width: 6; }
+.key.found .tag { fill: #6fe08a; }
+.tag-letter { fill: var(--ink); font-family: "IM Fell English SC", Georgia, serif; }
+#slots { font-size: 28px; letter-spacing: 6px; }
+#puzzle p { margin: 2px 0; }
+#puzzle .status { min-height: 0; }
+#nextDoor { margin: 4px 8px 4px 0; }
+/* The key room has more text below the picture, so make the picture smaller. */
+.room-card:has(#puzzle:not([hidden])) { width: min(1000px, 100%, max(340px, (100vh - 350px) * 1.66)); }
+
+/* Bathrooms */
+.action { cursor: pointer; }
+.action:focus { outline: none; }
+.action:focus-visible { filter: drop-shadow(0 0 8px #fff); }
+.sink-left, .sink-right, .egg { transition: transform 2s ease-in-out; }
+.revealed .sink-left  { transform: translateX(-150px); }
+.revealed .sink-right { transform: translateX(150px); }
+.revealed .egg { transform: translate(-320px, -20px) scale(.75); }
+.chamber { opacity: 0; transition: opacity 1.5s .5s; }
+.revealed .chamber { opacity: 1; }
+.note { opacity: 0; }
+.revealed .note { animation: note 3s ease-out 1.5s infinite backwards; }
+@keyframes note {
+  0% { opacity: 0; transform: translateY(0); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-190px); }
+}
+
+/* Room overlay */
+.room-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(8, 5, 3, .85);
+}
+
+.room-card {
+  width: min(1000px, 100%, 125vh);
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px;
+  animation: open .6s ease-out;
+}
+.room-card p { margin: 8px 0; }
+
+@keyframes open { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* Scene animations */
+.sway, .float, .flap-left, .flap-right, .puff, .flicker, .snow, .zzz { transform-box: fill-box; }
+
+.sway { transform-origin: bottom center; animation: sway 3.5s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+.float { animation: float 3s ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(-18px); } to { transform: translateY(18px); } }
+
+.flap-left  { transform-origin: right center; animation: flap .28s ease-in-out infinite alternate; }
+.flap-right { transform-origin: left center;  animation: flap .28s ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.25); } }
+
+.flicker { transform-origin: center; animation: flicker .5s ease-in-out infinite alternate; }
+@keyframes flicker { from { opacity: .7; transform: scale(.9); } to { opacity: 1; transform: scale(1.1); } }
+
+.puff { transform-origin: center; opacity: 0; animation: puff 4s ease-out infinite; }
+@keyframes puff {
+  0%   { opacity: .9; transform: translate(0, 0) scale(.4); }
+  100% { opacity: 0;  transform: translate(160px, -130px) scale(2.2); }
+}
+
+.snow { animation: snow 7s linear infinite; }
+@keyframes snow { from { transform: translateY(-40px); } to { transform: translateY(620px); } }
+
+.zzz { opacity: 0; animation: zzz 3s ease-out infinite; }
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(18px, -40px); }
+}
+
+.lights-up { animation: lights 2.8s ease-in forwards; pointer-events: none; }
+@keyframes lights { from { opacity: 1; } to { opacity: 0; } }

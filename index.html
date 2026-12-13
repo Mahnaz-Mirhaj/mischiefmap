@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The Mischief Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. The blank parchment: waits for the spell -->
+  <main id="intro" class="parchment">
+    <h1>A blank piece of parchment...</h1>
+    <p>Say the magic words to reveal its secrets.</p>
+
+    <button id="listenBtn" class="ink-button" type="button">🪄 Tap your wand and speak</button>
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <form id="spellForm">
+      <input id="spellInput" type="text" autocomplete="off" placeholder="...or write the spell here"
+             aria-label="Write the spell">
+      <button class="ink-button small" type="submit">Cast</button>
+    </form>
+
+    <details>
+      <summary>Forgotten the words?</summary>
+      <p><em>“I solemnly swear that I am up to no good.”</em></p>
+    </details>
+  </main>
+
+  <!-- 2. The map -->
+  <main id="mapScreen" class="parchment" hidden>
+    <header>
+      <h1>The Mischief Map</h1>
+      <p>Touch a door to see what hides behind it. Say <em>“Mischief managed”</em> to wipe the map.</p>
+    </header>
+    <svg id="map" viewBox="0 0 1000 700" role="group" aria-label="Castle map with six doors"></svg>
+    <button id="hideBtn" class="ink-button small" type="button">Mischief managed</button>
+  </main>
+
+  <!-- 3. The room behind a door -->
+  <div id="room" class="room-overlay" role="dialog" aria-modal="true" aria-labelledby="roomTitle" hidden>
+    <div class="room-card parchment">
+      <h2 id="roomTitle"></h2>
+      <svg id="roomSvg" viewBox="0 0 1000 600"></svg>
+      <p id="roomCaption"></p>
+      <div id="puzzle" hidden>
+        <p id="slots" aria-live="polite"></p>
+        <p id="puzzleMessage" class="status" aria-live="polite"></p>
+        <button id="nextDoor" class="ink-button small" type="button" hidden>Open the next door</button>
+      </div>
+      <button id="closeRoom" class="ink-button small" type="button">Close the door</button>
+    </div>
+  </div>
+
+  <script src="footsteps.js"></script>
+  <script src="rooms.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
