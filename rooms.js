@@ -80,23 +80,47 @@ function candle(x, y, delay) {
 }
 
 /* ---------- Flying keys ---------- */
-/* Touching the lettered keys in the right order spells the password. */
-const PASSWORD = "SNITCH";
+/*
+ * The top of a key (1 to 7 loops) is its number.
+ * The bottom (1, 2 or 3 teeth) is its place in the password.
+ * Keys with no clear bottom are not part of it.
+ */
+const PASSWORD = "173";
 
-function flyingKey(x, y, scale, delay, letter) {
+/* `loops` rings spread around the top of the key, leaving room for the shaft. */
+function keyTop(loops) {
+  const step = loops > 1 ? Math.min(70, 270 / (loops - 1)) : 0;
+  return repeat(loops, (i) => `
+    <g transform="rotate(${i * step - (step * (loops - 1)) / 2})">
+      <path d="M0 0 V-25"/><circle cy="-36" r="11"/>
+    </g>`) + `<circle r="5"/>`;
+}
+
+/* 1, 2 or 3 teeth. With 0 the end just fades away. */
+function keyEnd(teeth) {
+  if (teeth) {
+    return `<path d="M0 0 V102 ${repeat(teeth, (i) => `M0 ${100 - i * 15} h24 `)}"/>`;
+  }
   return `
-  <g class="key" data-letter="${letter}" tabindex="0" role="button" aria-label="Key ${letter}"
-     transform="translate(${x} ${y}) scale(${scale})">
+    <path d="M0 0 V68"/>
+    <path d="M0 76 V80" opacity=".7"/><path d="M0 89 V91" opacity=".45"/>
+    <circle cy="101" r="9" stroke="none" fill="#ffd45e" opacity=".4" filter="url(#glow)"/>`;
+}
+
+function flyingKey(x, y, delay, loops, teeth = 0) {
+  return `
+  <g class="key" data-number="${loops}" tabindex="0" role="button" aria-label="Flying key"
+     transform="translate(${x} ${y})">
     <g class="float" style="animation-delay:-${delay}s; animation-duration:${2 + (delay % 2)}s">
-      <circle class="flicker" r="55" fill="url(#halo)"/>
-      <path class="flap-left"  d="M-4 0 C-30 -40 -65 -35 -70 -20 C-55 -20 -55 -8 -40 -8 C-42 2 -20 4 -4 0Z" fill="#eaf6ff" opacity=".85"/>
-      <path class="flap-right" d="M4 0 C30 -40 65 -35 70 -20 C55 -20 55 -8 40 -8 C42 2 20 4 4 0Z" fill="#eaf6ff" opacity=".85"/>
-      <g fill="none" stroke="#ffd45e" stroke-width="6" stroke-linecap="round" filter="url(#glow)">
-        <circle cy="-8" r="12"/>
-        <path d="M0 4 V42 M0 30 h12 M0 41 h9"/>
+      <circle class="flicker" cy="30" r="78" fill="url(#halo)"/>
+      <g transform="translate(0 62) scale(.75)">
+        <path class="flap-left"  d="M-4 0 C-30 -40 -65 -35 -70 -20 C-55 -20 -55 -8 -40 -8 C-42 2 -20 4 -4 0Z" fill="#eaf6ff" opacity=".85"/>
+        <path class="flap-right" d="M4 0 C30 -40 65 -35 70 -20 C55 -20 55 -8 40 -8 C42 2 20 4 4 0Z" fill="#eaf6ff" opacity=".85"/>
       </g>
-      <circle class="tag" cy="68" r="21"/>
-      <text class="tag-letter" y="77" text-anchor="middle" font-size="27">${letter}</text>
+      <g class="metal" fill="none" stroke="#ffd45e" stroke-width="5" stroke-linecap="round">
+        ${keyTop(loops)}
+        ${keyEnd(teeth)}
+      </g>
     </g>
   </g>`;
 }
@@ -265,20 +289,19 @@ const ROOMS = {
     title: "The Room of Flying Keys",
     caption: "Hundreds of keys! Can you find the right ones to create the password for the next door?",
     puzzle: true,
+    riddle: "Each crown keeps a number. Each foot knows its turn. Those with no true footing never join the line.",
     art: `
       <rect width="1000" height="600" fill="#1b1a2b"/>
       ${repeat(84, (i) => `<rect x="${(i % 12) * 90 - (Math.floor(i / 12) % 2) * 45}" y="${Math.floor(i / 12) * 90}" width="86" height="86" rx="6" fill="#252439"/>`)}
       <path d="M420 600 V420 Q500 330 580 420 V600Z" fill="#6b4424" stroke="#c9a05a" stroke-width="8"/>
       <circle cx="550" cy="500" r="9" fill="#ffd45e"/>
-      ${flyingKey(130, 130, 1, 0, "A")}
-      ${flyingKey(300, 290, 0.85, 0.9, "T")}
-      ${flyingKey(440, 110, 1.1, 1.7, "H")}
-      ${flyingKey(640, 250, 0.9, 0.4, "S")}
-      ${flyingKey(820, 110, 1, 2.2, "I")}
-      ${flyingKey(890, 340, 0.85, 1.1, "C")}
-      ${flyingKey(160, 420, 0.85, 2.6, "N")}
-      ${flyingKey(760, 450, 0.85, 3.1, "M")}
-      ${flyingKey(560, 100, 0.8, 1.4, "R")}
+      ${flyingKey(150, 90, 0, 5)}
+      ${flyingKey(500, 85, 1.7, 3, 3)}
+      ${flyingKey(850, 90, 2.2, 6)}
+      ${flyingKey(320, 240, 0.9, 1, 1)}
+      ${flyingKey(680, 240, 0.4, 4)}
+      ${flyingKey(150, 420, 2.6, 7, 2)}
+      ${flyingKey(850, 420, 3.1, 2)}
       <rect class="lights-up" width="1000" height="600" fill="#000"/>`,
   },
 

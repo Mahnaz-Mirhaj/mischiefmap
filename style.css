@@ -101,10 +101,8 @@ h1, h2 {
 /* Password puzzle */
 .key { cursor: pointer; }
 .key:focus { outline: none; }
-.tag { fill: #f3e4bb; stroke: #3b2412; stroke-width: 3; }
-.key:hover .tag, .key:focus-visible .tag { stroke: #ffd45e; stroke-width: 6; }
-.key.found .tag { fill: #6fe08a; }
-.tag-letter { fill: var(--ink); font-family: "IM Fell English SC", Georgia, serif; }
+.key:hover .metal, .key:focus-visible .metal { stroke: #fff3c0; }
+.key.found .metal { stroke: #6fe08a; }
 #slots { font-size: 28px; letter-spacing: 6px; }
 #puzzle p { margin: 2px 0; }
 #puzzle .status { min-height: 0; }

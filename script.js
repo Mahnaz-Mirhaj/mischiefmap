@@ -96,7 +96,7 @@ function setUnlocked(value) {
 
 function showPuzzle(message = "") {
   $("slots").textContent = [...PASSWORD]
-    .map((letter, i) => (unlocked || i < spelled.length ? letter : "_"))
+    .map((number, i) => (unlocked || i < spelled.length ? number : "_"))
     .join(" ");
   $("puzzleMessage").textContent = unlocked ? "Click! The next door is unlocked." : message;
   $("nextDoor").hidden = !unlocked;
@@ -104,10 +104,10 @@ function showPuzzle(message = "") {
 
 function touchKey(key) {
   if (unlocked) return;
-  const letter = key.dataset.letter;
+  const number = key.dataset.number;
 
-  if (letter === PASSWORD[spelled.length] && !key.classList.contains("found")) {
-    spelled += letter;
+  if (number === PASSWORD[spelled.length] && !key.classList.contains("found")) {
+    spelled += number;
     key.classList.add("found");
     if (spelled === PASSWORD) setUnlocked(true);
     showPuzzle();
@@ -196,6 +196,7 @@ function openRoom(name) {
   $("puzzle").hidden = !room.puzzle;
   if (room.puzzle) {
     spelled = "";
+    $("riddle").textContent = room.riddle;
     showPuzzle();
   }
   stopScream();
