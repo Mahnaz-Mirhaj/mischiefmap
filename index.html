@@ -50,12 +50,58 @@
       <p id="roomCaption"></p>
       <div id="puzzle" hidden>
         <p id="riddle"></p>
-        <p id="slots" aria-live="polite"></p>
+        <form id="passwordForm">
+          <input id="passwordInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
+                 placeholder="? ? ?" aria-label="Password">
+          <button class="ink-button small" type="submit">Unlock</button>
+        </form>
         <p id="puzzleMessage" class="status" aria-live="polite"></p>
-        <button id="nextDoor" class="ink-button small" type="button" hidden>Open the next door</button>
       </div>
       <button id="closeRoom" class="ink-button small" type="button">Close the door</button>
     </div>
+  </div>
+
+  <!-- 4. The parchment that unrolls when the password is right -->
+  <div id="trial" class="room-overlay trial-overlay" role="dialog" aria-modal="true" aria-labelledby="trialTitle" hidden>
+    <article id="trialCard" class="room-card trial-card parchment" tabindex="-1">
+      <h2 id="trialTitle">The Trial of the Enchanted Chessboard</h2>
+      <p>To cross this chamber and reach the final guardian of the Stone, you must defeat <strong>Headmistress Mahnaz</strong> in a game of <strong>Wizard’s Chess</strong>. However, the dark magic of the floor has bound your senses and divided your abilities. You play as one united mind, split across four cursed roles. Break the laws of your binding, and the board will claim your piece.</p>
+      <hr>
+      <h3>The Four Cursed Roles</h3>
+
+      <h4>1. The Blindfolded Oracle (The Strategist)</h4>
+      <ul>
+        <li><em>The Gift:</em> You alone possess the voice of command. You must name the piece and the square for every move your team makes.</li>
+        <li><em>The Curse:</em> Darkness clouds your sight. You must keep your eyes bound, you may never look upon the board, and your hands may never touch a stone.</li>
+      </ul>
+
+      <h4>2. The Seer of the Shadows (The Eyes)</h4>
+      <ul>
+        <li><em>The Gift:</em> Your sight remains clear. Whenever the Headmistress makes her move, you alone may speak aloud to announce <em>only</em> the piece she moved and the square it landed on.</li>
+        <li><em>The Curse:</em> You may never touch a piece, offer counsel, or warn the Oracle of approaching danger.</li>
+      </ul>
+
+      <h4>3. The Silent Golem (The Hands)</h4>
+      <ul>
+        <li><em>The Gift:</em> Your hands alone carry the strength to lift and move your team’s enchanted pieces exactly as the Oracle commands.</li>
+        <li><em>The Curse:</em> A <em>Silencio</em> charm seals your lips. You may not speak, whisper, or signal a warning—even if you see a fatal blunder coming.</li>
+      </ul>
+
+      <h4>4. The Keeper of the Grimoire (The Spellcaster)</h4>
+      <ul>
+        <li><em>The Gift:</em> You watch the battle in silence as guardian of three ancient, single-use incantations. At any moment, you may raise a spell card to bend the rules of the board:
+          <ul>
+            <li><strong><em>Arresto Momentum</em> (Freeze Time):</strong> Halts the duel for <strong>2 full minutes</strong>, temporarily lifting the curses of blindness and silence so your team may confer and plot together.</li>
+            <li><strong><em>Imperio</em> (Curse of Control):</strong> Forces Headmistress Mahnaz to move <strong>one specific piece</strong> of your choosing on her very next turn.</li>
+            <li><strong><em>Time-Turner</em> (Rewind Fate):</strong> Turns back the sands of time to <strong>undo your team’s last move</strong>, allowing the Oracle to command a different play.</li>
+          </ul>
+        </li>
+        <li><em>The Curse:</em> Outside of raising your spell cards, your voice is bound and you may never touch the chessmen.</li>
+      </ul>
+      <hr>
+      <p>Choose your vessels wisely, take your places around the board, and make your first move.</p>
+      <button id="closeTrial" class="ink-button small" type="button">Roll up the parchment</button>
+    </article>
   </div>
 
   <script src="footsteps.js"></script>

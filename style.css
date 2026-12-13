@@ -99,14 +99,31 @@ h1, h2 {
 @keyframes fade { 0% { opacity: .9; } 60% { opacity: .6; } 100% { opacity: 0; } }
 
 /* Password puzzle */
-.key { cursor: pointer; }
-.key:focus { outline: none; }
-.key:hover .metal, .key:focus-visible .metal { stroke: #fff3c0; }
-.key.found .metal { stroke: #6fe08a; }
-#slots { font-size: 28px; letter-spacing: 6px; }
+#passwordForm { display: flex; gap: 8px; justify-content: center; margin: 6px 0; }
+#passwordInput {
+  width: 7em;
+  font: inherit;
+  font-size: 24px;
+  letter-spacing: 8px;
+  text-align: center;
+  color: var(--ink);
+  background: rgba(255, 250, 230, .5);
+  border: none;
+  border-bottom: 2px solid var(--ink);
+}
 #puzzle p { margin: 2px 0; }
 #puzzle .status { min-height: 0; }
-#nextDoor { margin: 4px 8px 4px 0; }
+
+/* Chess trial parchment (sits on top of the room) */
+.trial-overlay { z-index: 20; }
+.room-card.trial-card { width: min(700px, 100%); padding: 24px 32px; text-align: left; }
+.trial-card:focus { outline: none; }
+.trial-card h2, .trial-card h3, .trial-card #closeTrial { text-align: center; }
+.trial-card h4 { margin: 14px 0 4px; font-size: 20px; }
+.trial-card ul { margin: 4px 0; padding-left: 22px; }
+.trial-card li { margin-bottom: 4px; }
+.trial-card hr { border: none; border-top: 2px solid var(--ink-soft); }
+#closeTrial { display: block; margin: 12px auto 0; }
 /* The key room has more text below the picture, so make the picture smaller. */
 .room-card:has(#puzzle:not([hidden])) { width: min(1000px, 100%, max(340px, (100vh - 350px) * 1.66)); }
 

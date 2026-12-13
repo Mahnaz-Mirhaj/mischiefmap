@@ -77,6 +77,7 @@ function showMap() {
 
 function hideMap() {
   if ($("mapScreen").hidden) return;
+  closeTrial();
   closeRoom();
   setUnlocked(false); // reset the key puzzle for the next guests
   stopMapWalkers?.();
@@ -87,36 +88,40 @@ function hideMap() {
 
 /* ---------- The password puzzle ---------- */
 let unlocked = false;
-let spelled = "";
 
 function setUnlocked(value) {
   unlocked = value;
-  spelled = "";
 }
 
 function showPuzzle(message = "") {
-  $("slots").textContent = [...PASSWORD]
-    .map((number, i) => (unlocked || i < spelled.length ? number : "_"))
-    .join(" ");
-  $("puzzleMessage").textContent = unlocked ? "Click! The next door is unlocked." : message;
-  $("nextDoor").hidden = !unlocked;
+  $("passwordInput").value = unlocked ? PASSWORD : "";
+  $("puzzleMessage").textContent = unlocked ? "Correct! Now open the green box." : message;
 }
 
-function touchKey(key) {
-  if (unlocked) return;
-  const number = key.dataset.number;
-
-  if (number === PASSWORD[spelled.length] && !key.classList.contains("found")) {
-    spelled += number;
-    key.classList.add("found");
-    if (spelled === PASSWORD) setUnlocked(true);
-    showPuzzle();
-  } else {
-    spelled = "";
-    for (const found of $("roomSvg").querySelectorAll(".found")) found.classList.remove("found");
-    showPuzzle("Wrong key! The password fades away. Start again.");
-  }
+/* ---------- The chess trial parchment ---------- */
+function openTrial() {
+  $("trial").hidden = false;
+  $("trialCard").scrollTop = 0;
+  $("trialCard").focus({ preventScroll: true });
 }
+
+function closeTrial() {
+  if ($("trial").hidden) return;
+  $("trial").hidden = true;
+  $("passwordInput").focus();
+}
+
+$("closeTrial").addEventListener("click", closeTrial);
+$("trial").addEventListener("click", (event) => {
+  if (event.target === $("trial")) closeTrial(); // click outside the parchment
+});
+
+$("passwordForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if ($("passwordInput").value.trim() === PASSWORD) setUnlocked(true);
+  showPuzzle(unlocked ? "" : "Wrong password! Look at the keys again.");
+  if (unlocked) openTrial();
+});
 
 /* ---------- Things to touch inside a room ---------- */
 let currentRoom = null;
@@ -155,6 +160,46 @@ function stopScream() {
   scream = null;
 }
 
+/* A snake's hiss: filtered noise that swells and fades. */
+let hiss = null;
+
+function startHiss() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  hiss = new AudioContext();
+
+  const noise = hiss.createBuffer(1, hiss.sampleRate * 2, hiss.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const source = hiss.createBufferSource();
+  source.buffer = noise;
+  source.loop = true;
+
+  const filter = hiss.createBiquadFilter(); // keep only the sharp "sss" part
+  filter.type = "highpass";
+  filter.frequency.value = 4500;
+
+  const volume = hiss.createGain();
+  volume.gain.value = 0.15;
+  const swell = hiss.createOscillator(); // one hiss about every two seconds
+  const depth = hiss.createGain();
+  swell.frequency.value = 0.5;
+  depth.gain.value = 0.15;
+  swell.connect(depth);
+  depth.connect(volume.gain);
+
+  source.connect(filter);
+  filter.connect(volume);
+  volume.connect(hiss.destination);
+  source.start();
+  swell.start();
+}
+
+function stopHiss() {
+  hiss?.close();
+  hiss = null;
+}
+
 function useAction() {
   stopScream();
   $("roomSvg").classList.add("revealed");
@@ -170,17 +215,15 @@ function useAction() {
 }
 
 function touch(target) {
-  const key = target.closest(".key");
-  if (key) touchKey(key);
-  if (target.closest("[data-action]")) useAction();
-  return Boolean(key || target.closest("[data-action]"));
+  if (!target.closest("[data-action]")) return false;
+  useAction();
+  return true;
 }
 
 $("roomSvg").addEventListener("click", (event) => touch(event.target));
 $("roomSvg").addEventListener("keydown", (event) => {
   if ((event.key === "Enter" || event.key === " ") && touch(event.target)) event.preventDefault();
 });
-$("nextDoor").addEventListener("click", () => openRoom("express"));
 
 function openRoom(name) {
   const room = ROOMS[name];
@@ -195,12 +238,13 @@ function openRoom(name) {
   stopRoomWalkers = room.walkers ? startWalkers($("roomSvg"), room.walkers) : null;
   $("puzzle").hidden = !room.puzzle;
   if (room.puzzle) {
-    spelled = "";
     $("riddle").textContent = room.riddle;
     showPuzzle();
   }
   stopScream();
   if (room.scream) startScream();
+  stopHiss();
+  if (room.hiss) startHiss();
   $("room").hidden = false;
   $("closeRoom").focus();
 }
@@ -208,6 +252,7 @@ function openRoom(name) {
 function closeRoom() {
   if ($("room").hidden) return;
   stopScream();
+  stopHiss();
   window.speechSynthesis?.cancel();
   stopRoomWalkers?.();
   stopRoomWalkers = null;
@@ -287,7 +332,9 @@ $("room").addEventListener("click", (event) => {
   if (event.target === $("room")) closeRoom(); // click outside the card
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeRoom();
+  if (event.key !== "Escape") return;
+  if ($("trial").hidden) closeRoom();
+  else closeTrial();
 });
 
 drawMap();

@@ -80,46 +80,19 @@ function candle(x, y, delay) {
 }
 
 /* ---------- Flying keys ---------- */
-/*
- * The top of a key (1 to 7 loops) is its number.
- * The bottom (1, 2 or 3 teeth) is its place in the password.
- * Keys with no clear bottom are not part of it.
- */
+/* The keys on screen are only decoration: the real puzzle keys are at the party. */
 const PASSWORD = "173";
 
-/* `loops` rings spread around the top of the key, leaving room for the shaft. */
-function keyTop(loops) {
-  const step = loops > 1 ? Math.min(70, 270 / (loops - 1)) : 0;
-  return repeat(loops, (i) => `
-    <g transform="rotate(${i * step - (step * (loops - 1)) / 2})">
-      <path d="M0 0 V-25"/><circle cy="-36" r="11"/>
-    </g>`) + `<circle r="5"/>`;
-}
-
-/* 1, 2 or 3 teeth. With 0 the end just fades away. */
-function keyEnd(teeth) {
-  if (teeth) {
-    return `<path d="M0 0 V102 ${repeat(teeth, (i) => `M0 ${100 - i * 15} h24 `)}"/>`;
-  }
+function flyingKey(x, y, scale, delay) {
   return `
-    <path d="M0 0 V68"/>
-    <path d="M0 76 V80" opacity=".7"/><path d="M0 89 V91" opacity=".45"/>
-    <circle cy="101" r="9" stroke="none" fill="#ffd45e" opacity=".4" filter="url(#glow)"/>`;
-}
-
-function flyingKey(x, y, delay, loops, teeth = 0) {
-  return `
-  <g class="key" data-number="${loops}" tabindex="0" role="button" aria-label="Flying key"
-     transform="translate(${x} ${y})">
+  <g transform="translate(${x} ${y}) scale(${scale})">
     <g class="float" style="animation-delay:-${delay}s; animation-duration:${2 + (delay % 2)}s">
-      <circle class="flicker" cy="30" r="78" fill="url(#halo)"/>
-      <g transform="translate(0 62) scale(.75)">
-        <path class="flap-left"  d="M-4 0 C-30 -40 -65 -35 -70 -20 C-55 -20 -55 -8 -40 -8 C-42 2 -20 4 -4 0Z" fill="#eaf6ff" opacity=".85"/>
-        <path class="flap-right" d="M4 0 C30 -40 65 -35 70 -20 C55 -20 55 -8 40 -8 C42 2 20 4 4 0Z" fill="#eaf6ff" opacity=".85"/>
-      </g>
-      <g class="metal" fill="none" stroke="#ffd45e" stroke-width="5" stroke-linecap="round">
-        ${keyTop(loops)}
-        ${keyEnd(teeth)}
+      <circle class="flicker" r="55" fill="url(#halo)"/>
+      <path class="flap-left"  d="M-4 0 C-30 -40 -65 -35 -70 -20 C-55 -20 -55 -8 -40 -8 C-42 2 -20 4 -4 0Z" fill="#eaf6ff" opacity=".85"/>
+      <path class="flap-right" d="M4 0 C30 -40 65 -35 70 -20 C55 -20 55 -8 40 -8 C42 2 20 4 4 0Z" fill="#eaf6ff" opacity=".85"/>
+      <g fill="none" stroke="#ffd45e" stroke-width="6" stroke-linecap="round" filter="url(#glow)">
+        <circle cy="-8" r="12"/>
+        <path d="M0 4 V42 M0 30 h12 M0 41 h9"/>
       </g>
     </g>
   </g>`;
@@ -160,6 +133,7 @@ function carriage(x) {
 const ROOMS = {
   myrtle: {
     title: "The Crying Girl's Bathroom",
+    hiss: true,
     caption: "Sob... sob... Something is hissing near the sinks. Touch the little snake on the tap.",
     reveal: "Hssss... The sinks slide apart. The Chamber of Secrets is open!",
     art: `
@@ -257,6 +231,8 @@ const ROOMS = {
         speed: 60,
         path: [[90, 310], [490, 300], [600, 300], [700, 245], [940, 245], [940, 395], [700, 395], [580, 320], [460, 355], [100, 360]],
       },
+      { name: "Morteza", speed: 32, path: [[90, 250], [520, 250], [520, 272], [90, 272]] },
+      { name: "Luisia",  speed: 28, path: [[520, 398], [90, 398], [90, 416], [520, 416]] },
     ],
   },
 
@@ -287,21 +263,29 @@ const ROOMS = {
 
   keyroom: {
     title: "The Room of Flying Keys",
-    caption: "Hundreds of keys! Can you find the right ones to create the password for the next door?",
+    caption: "Hundreds of keys! Can you find the right ones to create the password? Then open the green box!",
     puzzle: true,
     riddle: "Each crown keeps a number. Each foot knows its turn. Those with no true footing never join the line.",
     art: `
       <rect width="1000" height="600" fill="#1b1a2b"/>
       ${repeat(84, (i) => `<rect x="${(i % 12) * 90 - (Math.floor(i / 12) % 2) * 45}" y="${Math.floor(i / 12) * 90}" width="86" height="86" rx="6" fill="#252439"/>`)}
-      <path d="M420 600 V420 Q500 330 580 420 V600Z" fill="#6b4424" stroke="#c9a05a" stroke-width="8"/>
-      <circle cx="550" cy="500" r="9" fill="#ffd45e"/>
-      ${flyingKey(150, 90, 0, 5)}
-      ${flyingKey(500, 85, 1.7, 3, 3)}
-      ${flyingKey(850, 90, 2.2, 6)}
-      ${flyingKey(320, 240, 0.9, 1, 1)}
-      ${flyingKey(680, 240, 0.4, 4)}
-      ${flyingKey(150, 420, 2.6, 7, 2)}
-      ${flyingKey(850, 420, 3.1, 2)}
+      <!-- the green box -->
+      <g stroke="#0f2e1a" stroke-width="5">
+        <path d="M390 470 Q390 405 500 405 Q610 405 610 470Z" fill="#3a9455"/>
+        <rect x="390" y="470" width="220" height="110" rx="8" fill="#2f7d46"/>
+        <path d="M430 418 V580 M570 418 V580 M390 470 H610" fill="none" stroke="#d9a521" stroke-width="10"/>
+        <rect x="465" y="455" width="70" height="52" rx="8" fill="#ffd45e"/>
+        <path d="M500 470 a9 9 0 1 1 -1 0 M500 482 V494" fill="#0f2e1a" stroke-width="6"/>
+      </g>
+      ${flyingKey(130, 140, 1, 0)}
+      ${flyingKey(300, 290, 0.8, 0.9)}
+      ${flyingKey(440, 110, 1.1, 1.7)}
+      ${flyingKey(640, 240, 0.9, 0.4)}
+      ${flyingKey(820, 110, 1, 2.2)}
+      ${flyingKey(890, 350, 0.75, 1.1)}
+      ${flyingKey(150, 440, 0.7, 2.6)}
+      ${flyingKey(760, 470, 0.85, 3.1)}
+      ${flyingKey(580, 80, 0.6, 1.4)}
       <rect class="lights-up" width="1000" height="600" fill="#000"/>`,
   },
 

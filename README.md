@@ -41,7 +41,8 @@ Then open <http://localhost:8000>.
 | --- | --- |
 | Guest names and where they walk | `rooms.js`, the `walkers` lists |
 | Room titles and captions | `rooms.js`, inside `ROOMS` |
-| Password and riddle | `rooms.js`, `PASSWORD`, the `riddle` line and the `flyingKey` list (loops, teeth) |
+| Password and riddle | `rooms.js`, `PASSWORD` and the `riddle` line |
+| Chess trial parchment | `index.html`, the `trial` section |
 | Door positions and labels | `script.js`, the `DOORS` list |
 | Spell words | `script.js`, `castSpell` |
 | Colours | `style.css`, top of the file |
